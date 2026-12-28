@@ -9,4 +9,6 @@ public interface IUserRepository
     Task<User> CreateAsync(User user, string passwordHash);
 
     Task<User?> GetByIdAsync(int userId);
+
+    Task<User?> UpdateAsync(int userId, User user);
 }

@@ -82,4 +82,37 @@ public class UserRepository : IUserRepository
 
         return user;
     }
+
+        public async Task<User?> UpdateAsync(int userId, User user)
+    {
+        const string sql = """
+            UPDATE Users
+            SET
+                FullName = @FullName,
+                Email = @Email,
+                IsActive = @IsActive
+            OUTPUT
+                INSERTED.UserId,
+                INSERTED.FullName,
+                INSERTED.Email,
+                INSERTED.IsActive,
+                INSERTED.CreatedAt
+            WHERE UserId = @UserId;
+            """;
+
+        await using var connection = _connectionFactory.CreateConnection();
+
+        var updatedUser = await connection.QuerySingleOrDefaultAsync<User>(
+            sql,
+            new
+            {
+                UserId = userId,
+                user.FullName,
+                user.Email,
+                user.IsActive
+            });
+
+        return updatedUser;
+    }
+
 }

@@ -76,4 +76,39 @@ public class UsersController : ControllerBase
 
         return Ok(user);
     }
+
+        [HttpPut("{id:int}")]
+    public async Task<IActionResult> UpdateUser(
+        int id,
+        [FromBody] UpdateUserRequest request)
+    {
+        var user = new User
+        {
+            FullName = request.FullName.Trim(),
+            Email = request.Email.Trim().ToLowerInvariant(),
+            IsActive = request.IsActive
+        };
+
+        try
+        {
+            var updatedUser = await _userRepository.UpdateAsync(id, user);
+
+            if (updatedUser == null)
+            {
+                return NotFound(new
+                {
+                    message = $"User with ID {id} was not found."
+                });
+            }
+
+            return Ok(updatedUser);
+        }
+        catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
+        {
+            return Conflict(new
+            {
+                message = "A user with this email already exists."
+            });
+        }
+    }
 }

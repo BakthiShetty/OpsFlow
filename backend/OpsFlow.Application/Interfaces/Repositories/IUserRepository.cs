@@ -7,4 +7,6 @@ public interface IUserRepository
     Task<IEnumerable<User>> GetAllAsync();
 
     Task<User> CreateAsync(User user, string passwordHash);
+
+    Task<User?> GetByIdAsync(int userId);
 }

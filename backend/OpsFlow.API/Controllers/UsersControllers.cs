@@ -60,4 +60,20 @@ public class UsersController : ControllerBase
             });
         }
     }
+
+        [HttpGet("{id:int}")]
+    public async Task<IActionResult> GetUserById(int id)
+    {
+        var user = await _userRepository.GetByIdAsync(id);
+
+        if (user == null)
+        {
+            return NotFound(new
+            {
+                message = $"User with ID {id} was not found."
+            });
+        }
+
+        return Ok(user);
+    }
 }

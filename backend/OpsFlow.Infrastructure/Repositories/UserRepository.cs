@@ -60,4 +60,26 @@ public class UserRepository : IUserRepository
 
         return createdUser;
     }
+
+        public async Task<User?> GetByIdAsync(int userId)
+    {
+        const string sql = """
+            SELECT
+                UserId,
+                FullName,
+                Email,
+                IsActive,
+                CreatedAt
+            FROM Users
+            WHERE UserId = @UserId;
+            """;
+
+        await using var connection = _connectionFactory.CreateConnection();
+
+        var user = await connection.QuerySingleOrDefaultAsync<User>(
+            sql,
+            new { UserId = userId });
+
+        return user;
+    }
 }

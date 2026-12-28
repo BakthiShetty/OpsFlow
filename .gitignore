@@ -1,0 +1,27 @@
+
+# .NET build files
+**/bin/
+**/obj/
+
+# Visual Studio / VS Code
+.vs/
+.vscode/
+
+# Node dependencies and build output
+**/node_modules/
+**/dist/
+**/build/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+**/appsettings.Local.json
+**/appsettings.*.Local.json
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db

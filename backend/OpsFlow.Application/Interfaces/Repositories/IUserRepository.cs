@@ -11,4 +11,6 @@ public interface IUserRepository
     Task<User?> GetByIdAsync(int userId);
 
     Task<User?> UpdateAsync(int userId, User user);
+
+    Task<User?> DeactivateAsync(int userId);
 }

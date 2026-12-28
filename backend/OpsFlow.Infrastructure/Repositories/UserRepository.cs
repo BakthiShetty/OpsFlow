@@ -115,4 +115,28 @@ public class UserRepository : IUserRepository
         return updatedUser;
     }
 
+            public async Task<User?> DeactivateAsync(int userId)
+        {
+            const string sql = """
+                UPDATE Users
+                SET IsActive = 0
+                OUTPUT
+                    INSERTED.UserId,
+                    INSERTED.FullName,
+                    INSERTED.Email,
+                    INSERTED.IsActive,
+                    INSERTED.CreatedAt
+                WHERE UserId = @UserId
+                AND IsActive = 1;
+                """;
+
+            await using var connection = _connectionFactory.CreateConnection();
+
+            var deactivatedUser = await connection.QuerySingleOrDefaultAsync<User>(
+                sql,
+                new { UserId = userId });
+
+            return deactivatedUser;
+        }
+
 }

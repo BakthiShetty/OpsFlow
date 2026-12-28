@@ -111,4 +111,24 @@ public class UsersController : ControllerBase
             });
         }
     }
+
+        [HttpDelete("{id:int}")]
+    public async Task<IActionResult> DeleteUser(int id)
+    {
+        var deactivatedUser = await _userRepository.DeactivateAsync(id);
+
+        if (deactivatedUser == null)
+        {
+            return NotFound(new
+            {
+                message = $"User with ID {id} was not found or is already inactive."
+            });
+        }
+
+        return Ok(new
+        {
+            message = "User deactivated successfully.",
+            user = deactivatedUser
+        });
+    }
 }

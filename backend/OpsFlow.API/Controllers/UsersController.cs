@@ -177,4 +177,17 @@ public async Task<IActionResult> AssignRole(int userId, int roleId)
 
             return Ok("Role removed successfully.");
         }
+
+        [HttpGet("{userId:int}/roles")]
+        public async Task<IActionResult> GetUserRoles(int userId)
+        {
+            var user = await _userRepository.GetByIdAsync(userId);
+
+            if (user == null)
+                return NotFound("User not found.");
+
+            var roles = await _userRepository.GetUserRolesAsync(userId);
+
+            return Ok(roles);
+        }
 }

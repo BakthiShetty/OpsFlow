@@ -189,4 +189,27 @@ public class UserRepository : IUserRepository
 
             return rowsAffected > 0;
         }
+
+        public async Task<IEnumerable<Role>> GetUserRolesAsync(int userId)
+        {
+            const string sql = """
+                SELECT
+                    r.RoleId,
+                    r.RoleName
+                FROM UserRoles ur
+                INNER JOIN Roles r
+                    ON ur.RoleId = r.RoleId
+                WHERE ur.UserId = @UserId
+                ORDER BY r.RoleId;
+                """;
+
+            await using var connection = _connectionFactory.CreateConnection();
+
+            var roles = await connection.QueryAsync<Role>(
+                sql,
+                new { UserId = userId }
+            );
+
+            return roles;
+        }
 }

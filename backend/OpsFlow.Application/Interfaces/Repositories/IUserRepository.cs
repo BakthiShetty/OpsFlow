@@ -17,4 +17,6 @@ public interface IUserRepository
     Task<bool> AssignRoleAsync(int userId, int roleId);
 
     Task<bool> RemoveRoleAsync(int userId, int roleId);
+
+    Task<IEnumerable<Role>> GetUserRolesAsync(int userId);
 }

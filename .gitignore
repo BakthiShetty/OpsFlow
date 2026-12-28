@@ -1,4 +1,3 @@
-
 # .NET build files
 **/bin/
 **/obj/
@@ -12,16 +11,14 @@
 **/dist/
 **/build/
 
-# Environment and secrets
+# Environment files and secrets
 .env
 .env.*
 !.env.example
 **/appsettings.Local.json
 **/appsettings.*.Local.json
 
-# Logs
+# Logs and OS files
 *.log
-
-# OS files
 .DS_Store
 Thumbs.db

@@ -169,4 +169,24 @@ public class UserRepository : IUserRepository
 
             return result == 1;
         }
+
+        public async Task<bool> RemoveRoleAsync(int userId, int roleId)
+        {
+            const string sql = """
+                DELETE FROM UserRoles
+                WHERE UserId = @UserId
+                AND RoleId = @RoleId;
+
+                SELECT @@ROWCOUNT;
+                """;
+
+            await using var connection = _connectionFactory.CreateConnection();
+
+            var rowsAffected = await connection.ExecuteScalarAsync<int>(
+                sql,
+                new { UserId = userId, RoleId = roleId }
+            );
+
+            return rowsAffected > 0;
+        }
 }

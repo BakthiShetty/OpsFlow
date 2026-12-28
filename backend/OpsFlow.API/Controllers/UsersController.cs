@@ -156,4 +156,25 @@ public async Task<IActionResult> AssignRole(int userId, int roleId)
 
         return Ok("Role assigned successfully.");
     }
+
+    [HttpDelete("{userId:int}/roles/{roleId:int}")]
+        public async Task<IActionResult> RemoveRole(int userId, int roleId)
+        {
+            var user = await _userRepository.GetByIdAsync(userId);
+
+            if (user == null)
+                return NotFound("User not found.");
+
+            var role = await _roleRepository.GetByIdAsync(roleId);
+
+            if (role == null)
+                return NotFound("Role not found.");
+
+            var removed = await _userRepository.RemoveRoleAsync(userId, roleId);
+
+            if (!removed)
+                return NotFound("This role is not assigned to the user.");
+
+            return Ok("Role removed successfully.");
+        }
 }

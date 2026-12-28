@@ -33,4 +33,31 @@ public class UserRepository : IUserRepository
 
         return users;
     }
+
+    public async Task<User> CreateAsync(User user, string passwordHash)
+    {
+        const string sql = """
+            INSERT INTO Users (FullName, Email, PasswordHash)
+            OUTPUT
+                INSERTED.UserId,
+                INSERTED.FullName,
+                INSERTED.Email,
+                INSERTED.IsActive,
+                INSERTED.CreatedAt
+            VALUES (@FullName, @Email, @PasswordHash);
+            """;
+
+        await using var connection = _connectionFactory.CreateConnection();
+
+        var createdUser = await connection.QuerySingleAsync<User>(
+            sql,
+            new
+            {
+                user.FullName,
+                user.Email,
+                PasswordHash = passwordHash
+            });
+
+        return createdUser;
+    }
 }

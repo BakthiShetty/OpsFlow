@@ -5,4 +5,6 @@ namespace OpsFlow.Application.Interfaces.Repositories;
 public interface IUserRepository
 {
     Task<IEnumerable<User>> GetAllAsync();
+
+    Task<User> CreateAsync(User user, string passwordHash);
 }

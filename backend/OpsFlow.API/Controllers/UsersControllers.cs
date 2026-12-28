@@ -1,5 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
+using OpsFlow.API.Models.Requests;
+using OpsFlow.Application.Interfaces;
 using OpsFlow.Application.Interfaces.Repositories;
+using OpsFlow.Domain.Entities;
 
 namespace OpsFlow.API.Controllers;
 
@@ -8,10 +12,14 @@ namespace OpsFlow.API.Controllers;
 public class UsersController : ControllerBase
 {
     private readonly IUserRepository _userRepository;
+    private readonly IPasswordHasher _passwordHasher;
 
-    public UsersController(IUserRepository userRepository)
+    public UsersController(
+        IUserRepository userRepository,
+        IPasswordHasher passwordHasher)
     {
         _userRepository = userRepository;
+        _passwordHasher = passwordHasher;
     }
 
     [HttpGet]
@@ -20,5 +28,36 @@ public class UsersController : ControllerBase
         var users = await _userRepository.GetAllAsync();
 
         return Ok(users);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> CreateUser(
+        [FromBody] CreateUserRequest request)
+    {
+        var user = new User
+        {
+            FullName = request.FullName.Trim(),
+            Email = request.Email.Trim().ToLowerInvariant()
+        };
+
+        var passwordHash = _passwordHasher.HashPassword(request.Password);
+
+        try
+        {
+            var createdUser = await _userRepository.CreateAsync(
+                user,
+                passwordHash);
+
+            return Created(
+                $"/api/users/{createdUser.UserId}",
+                createdUser);
+        }
+        catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
+        {
+            return Conflict(new
+            {
+                message = "A user with this email already exists."
+            });
+        }
     }
 }

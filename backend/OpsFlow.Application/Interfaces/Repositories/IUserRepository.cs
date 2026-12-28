@@ -13,4 +13,6 @@ public interface IUserRepository
     Task<User?> UpdateAsync(int userId, User user);
 
     Task<User?> DeactivateAsync(int userId);
+
+    Task<bool> AssignRoleAsync(int userId, int roleId);
 }

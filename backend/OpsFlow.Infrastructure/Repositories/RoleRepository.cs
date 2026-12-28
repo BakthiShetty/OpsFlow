@@ -30,4 +30,20 @@ public class RoleRepository : IRoleRepository
 
         return roles;
     }
+
+            public async Task<Role?> GetByIdAsync(int roleId)
+    {
+        const string sql = """
+            SELECT RoleId, RoleName
+            FROM Roles
+            WHERE RoleId = @RoleId;
+            """;
+
+        await using var connection = _connectionFactory.CreateConnection();
+
+        return await connection.QuerySingleOrDefaultAsync<Role>(
+            sql,
+            new { RoleId = roleId }
+        );
+    }
 }

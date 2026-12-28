@@ -139,4 +139,34 @@ public class UserRepository : IUserRepository
             return deactivatedUser;
         }
 
+        public async Task<bool> AssignRoleAsync(int userId, int roleId)
+        {
+            const string sql = """
+                IF NOT EXISTS (
+                    SELECT 1
+                    FROM UserRoles
+                    WHERE UserId = @UserId
+                    AND RoleId = @RoleId
+                )
+                BEGIN
+                    INSERT INTO UserRoles (UserId, RoleId)
+                    VALUES (@UserId, @RoleId);
+
+                    SELECT 1;
+                END
+                ELSE
+                BEGIN
+                    SELECT 0;
+                END
+                """;
+
+            await using var connection = _connectionFactory.CreateConnection();
+
+            var result = await connection.ExecuteScalarAsync<int>(
+                sql,
+                new { UserId = userId, RoleId = roleId }
+            );
+
+            return result == 1;
+        }
 }

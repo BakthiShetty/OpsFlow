@@ -14,12 +14,16 @@ public class UsersController : ControllerBase
     private readonly IUserRepository _userRepository;
     private readonly IPasswordHasher _passwordHasher;
 
+    private readonly IRoleRepository _roleRepository;
+
     public UsersController(
         IUserRepository userRepository,
-        IPasswordHasher passwordHasher)
+        IPasswordHasher passwordHasher,
+        IRoleRepository roleRepository)
     {
         _userRepository = userRepository;
         _passwordHasher = passwordHasher;
+        _roleRepository = roleRepository;
     }
 
     [HttpGet]
@@ -130,5 +134,26 @@ public class UsersController : ControllerBase
             message = "User deactivated successfully.",
             user = deactivatedUser
         });
+    }
+
+    [HttpPost("{userId:int}/roles/{roleId:int}")]
+public async Task<IActionResult> AssignRole(int userId, int roleId)
+    {
+        var user = await _userRepository.GetByIdAsync(userId);
+
+        if (user == null)
+            return NotFound("User not found.");
+
+        var role = await _roleRepository.GetByIdAsync(roleId);
+
+        if (role == null)
+            return NotFound("Role not found.");
+
+        var assigned = await _userRepository.AssignRoleAsync(userId, roleId);
+
+        if (!assigned)
+            return Conflict("This role is already assigned to the user.");
+
+        return Ok("Role assigned successfully.");
     }
 }

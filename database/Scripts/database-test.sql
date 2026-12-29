@@ -1,3 +1,4 @@
 USE OpsFlowDB;
-
-SELECT * FROM RefreshTokens;
+SELECT *
+FROM Tickets
+WHERE TicketId = 1;

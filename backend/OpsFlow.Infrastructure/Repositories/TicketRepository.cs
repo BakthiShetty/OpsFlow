@@ -1,0 +1,71 @@
+using Dapper;
+using OpsFlow.Application.Interfaces.Repositories;
+using OpsFlow.Domain.Entities;
+using OpsFlow.Infrastructure.Data;
+
+namespace OpsFlow.Infrastructure.Repositories;
+
+public class TicketRepository : ITicketRepository
+{
+    private readonly SqlConnectionFactory _connectionFactory;
+
+    public TicketRepository(SqlConnectionFactory connectionFactory)
+    {
+        _connectionFactory = connectionFactory;
+    }
+
+    public async Task<int> CreateAsync(Ticket ticket)
+    {
+        await using var connection =
+            _connectionFactory.CreateConnection();
+
+        await connection.OpenAsync();
+
+        const string sql = @"
+            INSERT INTO Tickets
+            (
+                Title,
+                Description,
+                CreatedByUserId,
+                AssignedToUserId,
+                CategoryId,
+                PriorityId,
+                StatusId,
+                CreatedAt,
+                UpdatedAt,
+                ResolvedAt
+            )
+            OUTPUT INSERTED.TicketId
+            VALUES
+            (
+                @Title,
+                @Description,
+                @CreatedByUserId,
+                @AssignedToUserId,
+                @CategoryId,
+                @PriorityId,
+                @StatusId,
+                @CreatedAt,
+                @UpdatedAt,
+                @ResolvedAt
+            );";
+
+        return await connection.ExecuteScalarAsync<int>(sql, ticket);
+    }
+
+    public async Task<int?> GetStatusIdByNameAsync(string statusName)
+    {
+        await using var connection =
+            _connectionFactory.CreateConnection();
+
+        const string sql = @"
+            SELECT StatusId
+            FROM TicketStatuses
+            WHERE StatusName = @StatusName;";
+
+        return await connection.QuerySingleOrDefaultAsync<int?>(
+            sql,
+            new { StatusName = statusName }
+        );
+    }
+}

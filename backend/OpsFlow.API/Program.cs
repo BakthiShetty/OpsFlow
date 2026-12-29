@@ -1,3 +1,4 @@
+
 using Microsoft.OpenApi;
 using OpsFlow.Infrastructure.Data;
 using OpsFlow.API.Middleware;
@@ -10,6 +11,10 @@ using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using FluentValidation;
 using OpsFlow.API.Validators;
+using MediatR;
+using OpsFlow.Application;
+using OpsFlow.Application.Behaviors;
+using OpsFlow.Application.Validators.Tickets;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,13 +22,16 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 
 builder.Services.AddSingleton<SqlConnectionFactory>();
+
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IRoleRepository, RoleRepository>();
+builder.Services.AddScoped<ITicketRepository, TicketRepository>();
+
 builder.Services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 builder.Services.AddScoped<IRefreshTokenService, RefreshTokenService>();
-// 2. Configure Swagger
+
 // 2. Configure Swagger
 builder.Services.AddEndpointsApiExplorer();
 
@@ -73,11 +81,27 @@ builder.Services
     });
 
 builder.Services.AddAuthorization();
+
+// 4. Register FluentValidation validators
 builder.Services.AddValidatorsFromAssemblyContaining<CreateUserRequestValidator>();
-// 4. Build the application — keep this AFTER all service registrations
+builder.Services.AddValidatorsFromAssemblyContaining<CreateTicketCommandValidator>();
+
+// 5. Register MediatR
+builder.Services.AddMediatR(configuration =>
+    configuration.RegisterServicesFromAssembly(typeof(AssemblyMarker).Assembly));
+
+// 6. Register MediatR validation pipeline
+builder.Services.AddTransient(
+    typeof(IPipelineBehavior<,>),
+    typeof(ValidationBehavior<,>)
+);
+
+// 7. Build the application
 var app = builder.Build();
+
+// 8. Configure middleware
 app.UseMiddleware<ExceptionHandlingMiddleware>();
-// 5. Configure middleware
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

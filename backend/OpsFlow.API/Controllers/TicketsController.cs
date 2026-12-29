@@ -1,0 +1,54 @@
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
+using OpsFlow.API.Models.Requests;
+using OpsFlow.Application.Commands.Tickets;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
+
+namespace OpsFlow.API.Controllers;
+
+[Authorize]
+[ApiController]
+[Route("api/[controller]")]
+public class TicketsController : ControllerBase
+{
+    private readonly IMediator _mediator;
+
+    public TicketsController(IMediator mediator)
+    {
+        _mediator = mediator;
+    }
+
+   [HttpPost]
+public async Task<IActionResult> CreateTicket(
+    [FromBody] CreateTicketRequest request)
+{
+    var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+
+    if (userIdClaim == null)
+    {
+        return Unauthorized();
+    }
+
+    var userId = int.Parse(userIdClaim.Value);
+
+    var command = new CreateTicketCommand
+    {
+        Title = request.Title,
+        Description = request.Description,
+        CreatedByUserId = userId,
+        CategoryId = request.CategoryId,
+        PriorityId = request.PriorityId
+    };
+
+    var ticketId = await _mediator.Send(command);
+
+    return Created(
+        $"/api/tickets/{ticketId}",
+        new
+        {
+            ticketId,
+            message = "Ticket created successfully."
+        });
+}
+}

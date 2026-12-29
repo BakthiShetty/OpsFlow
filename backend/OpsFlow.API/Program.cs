@@ -1,6 +1,6 @@
 using Microsoft.OpenApi;
 using OpsFlow.Infrastructure.Data;
-
+using OpsFlow.API.Middleware;
 using OpsFlow.Application.Interfaces.Repositories;
 using OpsFlow.Infrastructure.Repositories;
 using OpsFlow.Application.Interfaces;
@@ -74,7 +74,7 @@ builder.Services.AddAuthorization();
 
 // 4. Build the application — keep this AFTER all service registrations
 var app = builder.Build();
-
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 // 5. Configure middleware
 if (app.Environment.IsDevelopment())
 {

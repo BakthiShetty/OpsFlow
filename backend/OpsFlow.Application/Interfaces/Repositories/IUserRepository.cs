@@ -19,4 +19,7 @@ public interface IUserRepository
     Task<bool> RemoveRoleAsync(int userId, int roleId);
 
     Task<IEnumerable<Role>> GetUserRolesAsync(int userId);
+    Task<User?> GetByEmailAsync(string email);
+
+    Task<UserAuthenticationDetails?> GetAuthenticationDetailsAsync(string email);
 }

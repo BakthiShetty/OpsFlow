@@ -212,4 +212,46 @@ public class UserRepository : IUserRepository
 
             return roles;
         }
+
+        public async Task<User?> GetByEmailAsync(string email)
+        {
+            const string sql = """
+                SELECT
+                    UserId,
+                    FullName,
+                    Email,
+                    IsActive,
+                    CreatedAt
+                FROM Users
+                WHERE Email = @Email;
+                """;
+
+            await using var connection = _connectionFactory.CreateConnection();
+
+            return await connection.QuerySingleOrDefaultAsync<User>(
+                sql,
+                new { Email = email }
+            );
+        }
+
+        public async Task<UserAuthenticationDetails?> GetAuthenticationDetailsAsync(string email)
+    {
+        const string sql = """
+            SELECT
+                UserId,
+                FullName,
+                Email,
+                PasswordHash,
+                IsActive
+            FROM Users
+            WHERE Email = @Email;
+            """;
+
+        await using var connection = _connectionFactory.CreateConnection();
+
+        return await connection.QuerySingleOrDefaultAsync<UserAuthenticationDetails>(
+            sql,
+            new { Email = email }
+        );
+    }
 }

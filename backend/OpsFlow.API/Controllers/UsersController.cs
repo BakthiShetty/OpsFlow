@@ -4,7 +4,7 @@ using OpsFlow.API.Models.Requests;
 using OpsFlow.Application.Interfaces;
 using OpsFlow.Application.Interfaces.Repositories;
 using OpsFlow.Domain.Entities;
-
+using Microsoft.AspNetCore.Authorization;
 namespace OpsFlow.API.Controllers;
 
 [ApiController]
@@ -26,6 +26,7 @@ public class UsersController : ControllerBase
         _roleRepository = roleRepository;
     }
 
+    [Authorize]
     [HttpGet]
     public async Task<IActionResult> GetAllUsers()
     {

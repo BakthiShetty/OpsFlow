@@ -1,6 +1,4 @@
 USE OpsFlowDB;
 
-SELECT
-    DB_NAME() AS DatabaseName,
-    COUNT(*) AS TotalUsers
-FROM dbo.Users;
+SELECT UserId, FullName, Email, IsActive
+FROM Users;

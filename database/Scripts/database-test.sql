@@ -1,4 +1,14 @@
 USE OpsFlowDB;
 
-SELECT UserId, FullName, Email, IsActive
-FROM Users;
+CREATE TABLE RefreshTokens
+(
+    RefreshTokenId INT IDENTITY(1,1) PRIMARY KEY,
+    UserId INT NOT NULL,
+    TokenHash NVARCHAR(255) NOT NULL UNIQUE,
+    ExpiresAt DATETIME2 NOT NULL,
+    CreatedAt DATETIME2 NOT NULL DEFAULT GETUTCDATE(),
+    RevokedAt DATETIME2 NULL,
+
+    CONSTRAINT FK_RefreshTokens_Users
+        FOREIGN KEY (UserId) REFERENCES Users(UserId)
+);

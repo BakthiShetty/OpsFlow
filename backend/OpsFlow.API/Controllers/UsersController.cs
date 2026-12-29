@@ -9,6 +9,7 @@ namespace OpsFlow.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Roles = "Admin")]
 public class UsersController : ControllerBase
 {
     private readonly IUserRepository _userRepository;
@@ -26,7 +27,7 @@ public class UsersController : ControllerBase
         _roleRepository = roleRepository;
     }
 
-    [Authorize]
+    
     [HttpGet]
     public async Task<IActionResult> GetAllUsers()
     {

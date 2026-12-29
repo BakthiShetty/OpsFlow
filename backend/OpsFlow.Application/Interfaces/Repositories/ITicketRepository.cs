@@ -7,4 +7,6 @@ public interface ITicketRepository
     Task<int> CreateAsync(Ticket ticket);
 
     Task<int?> GetStatusIdByNameAsync(string statusName);
+
+    Task<Ticket?> GetByIdAsync(int ticketId);
 }

@@ -4,7 +4,7 @@ using OpsFlow.API.Models.Requests;
 using OpsFlow.Application.Commands.Tickets;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
-
+using OpsFlow.Application.Queries.Tickets;
 namespace OpsFlow.API.Controllers;
 
 [Authorize]
@@ -50,5 +50,25 @@ public async Task<IActionResult> CreateTicket(
             ticketId,
             message = "Ticket created successfully."
         });
+}
+
+[HttpGet("{id:int}")]
+public async Task<IActionResult> GetTicketById(int id)
+{
+    var ticket = await _mediator.Send(
+        new GetTicketByIdQuery
+        {
+            TicketId = id
+        });
+
+    if (ticket == null)
+    {
+        return NotFound(new
+        {
+            message = "Ticket not found."
+        });
+    }
+
+    return Ok(ticket);
 }
 }

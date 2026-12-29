@@ -1,3 +1,4 @@
+
 using Dapper;
 using OpsFlow.Application.Interfaces.Repositories;
 using OpsFlow.Domain.Entities;
@@ -14,6 +15,7 @@ public class TicketRepository : ITicketRepository
         _connectionFactory = connectionFactory;
     }
 
+    // Create a new ticket
     public async Task<int> CreateAsync(Ticket ticket)
     {
         await using var connection =
@@ -53,6 +55,7 @@ public class TicketRepository : ITicketRepository
         return await connection.ExecuteScalarAsync<int>(sql, ticket);
     }
 
+    // Get status ID by status name
     public async Task<int?> GetStatusIdByNameAsync(string statusName)
     {
         await using var connection =
@@ -66,6 +69,34 @@ public class TicketRepository : ITicketRepository
         return await connection.QuerySingleOrDefaultAsync<int?>(
             sql,
             new { StatusName = statusName }
+        );
+    }
+
+    // Get ticket by ID
+    public async Task<Ticket?> GetByIdAsync(int ticketId)
+    {
+        await using var connection =
+            _connectionFactory.CreateConnection();
+
+        const string sql = @"
+            SELECT
+                TicketId,
+                Title,
+                Description,
+                CreatedByUserId,
+                AssignedToUserId,
+                CategoryId,
+                PriorityId,
+                StatusId,
+                CreatedAt,
+                UpdatedAt,
+                ResolvedAt
+            FROM Tickets
+            WHERE TicketId = @TicketId;";
+
+        return await connection.QuerySingleOrDefaultAsync<Ticket>(
+            sql,
+            new { TicketId = ticketId }
         );
     }
 }

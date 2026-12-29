@@ -8,6 +8,8 @@ using OpsFlow.Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using FluentValidation;
+using OpsFlow.API.Validators;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -71,7 +73,7 @@ builder.Services
     });
 
 builder.Services.AddAuthorization();
-
+builder.Services.AddValidatorsFromAssemblyContaining<CreateUserRequestValidator>();
 // 4. Build the application — keep this AFTER all service registrations
 var app = builder.Build();
 app.UseMiddleware<ExceptionHandlingMiddleware>();

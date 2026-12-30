@@ -23,4 +23,6 @@ public interface ITicketRepository
     Task<bool> UpdateStatusAsync(Ticket ticket);
 
     Task<int> AddCommentAsync(TicketComment comment);
+
+    Task<IEnumerable<TicketComment>> GetCommentsByTicketIdAsync(int ticketId);
 }

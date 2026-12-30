@@ -206,4 +206,16 @@ public async Task<IActionResult> AddComment(
         Message = "Comment added successfully."
     });
 }
+[HttpGet("{id:int}/comments")]
+public async Task<IActionResult> GetTicketComments(int id)
+{
+    var comments = await _mediator.Send(
+        new GetTicketCommentsQuery
+        {
+            TicketId = id
+        }
+    );
+
+    return Ok(comments);
+}
 }

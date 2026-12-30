@@ -210,4 +210,26 @@ public async Task<bool> UpdateStatusAsync(Ticket ticket)
 
     return await connection.QuerySingleAsync<int>(sql, comment);
 }
+
+public async Task<IEnumerable<TicketComment>> GetCommentsByTicketIdAsync(
+    int ticketId)
+{
+    using var connection = _connectionFactory.CreateConnection();
+
+    const string sql = @"
+        SELECT
+            CommentId,
+            TicketId,
+            UserId,
+            CommentText,
+            CreatedAt
+        FROM TicketComments
+        WHERE TicketId = @TicketId
+        ORDER BY CreatedAt ASC";
+
+    return await connection.QueryAsync<TicketComment>(
+        sql,
+        new { TicketId = ticketId }
+    );
+}
 }

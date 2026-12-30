@@ -9,4 +9,6 @@ public interface ITicketRepository
     Task<int?> GetStatusIdByNameAsync(string statusName);
 
     Task<Ticket?> GetByIdAsync(int ticketId);
+
+    Task<IEnumerable<Ticket>> GetAllAsync();
 }

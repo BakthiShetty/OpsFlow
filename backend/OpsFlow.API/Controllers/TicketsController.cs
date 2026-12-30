@@ -71,4 +71,14 @@ public async Task<IActionResult> GetTicketById(int id)
 
     return Ok(ticket);
 }
+
+[HttpGet]
+public async Task<IActionResult> GetAllTickets()
+{
+    var tickets = await _mediator.Send(
+        new GetAllTicketsQuery()
+    );
+
+    return Ok(tickets);
+}
 }

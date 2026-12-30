@@ -15,4 +15,6 @@ public interface ITicketRepository
     Task<bool> UpdateAsync(Ticket ticket);
 
     Task<bool> UpdateAssignmentAsync(Ticket ticket);
+
+    Task<IEnumerable<Ticket>> GetByAssignedUserIdAsync(int userId);
 }

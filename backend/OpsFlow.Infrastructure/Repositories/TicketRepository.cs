@@ -127,4 +127,32 @@ public class TicketRepository : ITicketRepository
 
         return rowsAffected > 0;
     }
+
+    public async Task<IEnumerable<Ticket>> GetByAssignedUserIdAsync(int userId)
+{
+    await using var connection =
+        _connectionFactory.CreateConnection();
+
+    const string sql = @"
+        SELECT
+            TicketId,
+            Title,
+            Description,
+            CreatedByUserId,
+            AssignedToUserId,
+            CategoryId,
+            PriorityId,
+            StatusId,
+            CreatedAt,
+            UpdatedAt,
+            ResolvedAt
+        FROM Tickets
+        WHERE AssignedToUserId = @UserId
+        ORDER BY CreatedAt DESC;";
+
+    return await connection.QueryAsync<Ticket>(
+        sql,
+        new { UserId = userId }
+    );
+}
 }

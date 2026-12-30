@@ -139,4 +139,25 @@ public async Task<IActionResult> AssignTicket(
         message = "Ticket assigned successfully."
     });
 }
+[HttpGet("my-assigned")]
+[Authorize(Roles = "SupportEngineer")]
+public async Task<IActionResult> GetMyAssignedTickets()
+{
+    var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+
+    if (userIdClaim == null)
+    {
+        return Unauthorized();
+    }
+
+    var userId = int.Parse(userIdClaim.Value);
+
+    var tickets = await _mediator.Send(
+        new GetMyAssignedTicketsQuery
+        {
+            UserId = userId
+        });
+
+    return Ok(tickets);
+}
 }

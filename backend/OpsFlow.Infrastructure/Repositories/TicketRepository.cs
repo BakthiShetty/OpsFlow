@@ -24,30 +24,16 @@ public class TicketRepository : ITicketRepository
         const string sql = @"
             INSERT INTO Tickets
             (
-                Title,
-                Description,
-                CreatedByUserId,
-                AssignedToUserId,
-                CategoryId,
-                PriorityId,
-                StatusId,
-                CreatedAt,
-                UpdatedAt,
-                ResolvedAt
+                Title, Description, CreatedByUserId,
+                AssignedToUserId, CategoryId, PriorityId,
+                StatusId, CreatedAt, UpdatedAt, ResolvedAt
             )
             OUTPUT INSERTED.TicketId
             VALUES
             (
-                @Title,
-                @Description,
-                @CreatedByUserId,
-                @AssignedToUserId,
-                @CategoryId,
-                @PriorityId,
-                @StatusId,
-                @CreatedAt,
-                @UpdatedAt,
-                @ResolvedAt
+                @Title, @Description, @CreatedByUserId,
+                @AssignedToUserId, @CategoryId, @PriorityId,
+                @StatusId, @CreatedAt, @UpdatedAt, @ResolvedAt
             );";
 
         return await connection.ExecuteScalarAsync<int>(sql, ticket);
@@ -76,17 +62,9 @@ public class TicketRepository : ITicketRepository
 
         const string sql = @"
             SELECT
-                TicketId,
-                Title,
-                Description,
-                CreatedByUserId,
-                AssignedToUserId,
-                CategoryId,
-                PriorityId,
-                StatusId,
-                CreatedAt,
-                UpdatedAt,
-                ResolvedAt
+                TicketId, Title, Description, CreatedByUserId,
+                AssignedToUserId, CategoryId, PriorityId,
+                StatusId, CreatedAt, UpdatedAt, ResolvedAt
             FROM Tickets
             WHERE TicketId = @TicketId;";
 
@@ -103,20 +81,32 @@ public class TicketRepository : ITicketRepository
 
         const string sql = @"
             SELECT
-                TicketId,
-                Title,
-                Description,
-                CreatedByUserId,
-                AssignedToUserId,
-                CategoryId,
-                PriorityId,
-                StatusId,
-                CreatedAt,
-                UpdatedAt,
-                ResolvedAt
+                TicketId, Title, Description, CreatedByUserId,
+                AssignedToUserId, CategoryId, PriorityId,
+                StatusId, CreatedAt, UpdatedAt, ResolvedAt
             FROM Tickets
             ORDER BY CreatedAt DESC;";
 
         return await connection.QueryAsync<Ticket>(sql);
+    }
+
+    public async Task<bool> UpdateAsync(Ticket ticket)
+    {
+        await using var connection =
+            _connectionFactory.CreateConnection();
+
+        const string sql = @"
+            UPDATE Tickets
+            SET
+                Title = @Title,
+                Description = @Description,
+                CategoryId = @CategoryId,
+                PriorityId = @PriorityId,
+                UpdatedAt = @UpdatedAt
+            WHERE TicketId = @TicketId;";
+
+        var rowsAffected = await connection.ExecuteAsync(sql, ticket);
+
+        return rowsAffected > 0;
     }
 }

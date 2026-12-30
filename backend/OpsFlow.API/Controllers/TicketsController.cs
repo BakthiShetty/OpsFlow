@@ -81,4 +81,34 @@ public async Task<IActionResult> GetAllTickets()
 
     return Ok(tickets);
 }
+
+[HttpPut("{id:int}")]
+public async Task<IActionResult> UpdateTicket(
+    int id,
+    [FromBody] UpdateTicketRequest request)
+{
+    var command = new UpdateTicketCommand
+    {
+        TicketId = id,
+        Title = request.Title,
+        Description = request.Description,
+        CategoryId = request.CategoryId,
+        PriorityId = request.PriorityId
+    };
+
+    var result = await _mediator.Send(command);
+
+    if (!result)
+    {
+        return NotFound(new
+        {
+            message = "Ticket not found."
+        });
+    }
+
+    return Ok(new
+    {
+        message = "Ticket updated successfully."
+    });
+}
 }

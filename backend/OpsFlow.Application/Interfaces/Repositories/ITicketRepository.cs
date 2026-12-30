@@ -21,4 +21,6 @@ public interface ITicketRepository
     Task<string?> GetStatusNameByIdAsync(int statusId);
 
     Task<bool> UpdateStatusAsync(Ticket ticket);
+
+    Task<int> AddCommentAsync(TicketComment comment);
 }

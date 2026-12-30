@@ -1,3 +1,4 @@
 USE OpsFlowDB;
 SELECT *
-FROM TicketStatuses;
+FROM TicketComments
+ORDER BY CreatedAt DESC;

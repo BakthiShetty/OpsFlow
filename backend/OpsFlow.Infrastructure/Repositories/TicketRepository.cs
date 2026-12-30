@@ -186,4 +186,28 @@ public async Task<bool> UpdateStatusAsync(Ticket ticket)
     return rowsAffected > 0;
 }
 
+    public async Task<int> AddCommentAsync(TicketComment comment)
+{
+    using var connection = _connectionFactory.CreateConnection();
+
+    const string sql = @"
+        INSERT INTO TicketComments
+        (
+            TicketId,
+            UserId,
+            CommentText,
+            CreatedAt
+        )
+        VALUES
+        (
+            @TicketId,
+            @UserId,
+            @CommentText,
+            @CreatedAt
+        );
+
+        SELECT CAST(SCOPE_IDENTITY() AS INT);";
+
+    return await connection.QuerySingleAsync<int>(sql, comment);
+}
 }

@@ -181,4 +181,29 @@ public async Task<IActionResult> UpdateTicketStatus(
 
     return Ok(new { message = "Ticket status updated successfully." });
 }
+[HttpPost("{id:int}/comments")]
+public async Task<IActionResult> AddComment(
+    int id,
+    [FromBody] AddTicketCommentRequest request)
+{
+    var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+
+    if (userIdClaim == null)
+        return Unauthorized();
+
+    var command = new AddTicketCommentCommand
+    {
+        TicketId = id,
+        UserId = int.Parse(userIdClaim.Value),
+        CommentText = request.CommentText
+    };
+
+    var commentId = await _mediator.Send(command);
+
+    return Ok(new
+    {
+        CommentId = commentId,
+        Message = "Comment added successfully."
+    });
+}
 }

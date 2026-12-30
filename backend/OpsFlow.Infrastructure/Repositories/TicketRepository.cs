@@ -109,4 +109,22 @@ public class TicketRepository : ITicketRepository
 
         return rowsAffected > 0;
     }
+
+    public async Task<bool> UpdateAssignmentAsync(Ticket ticket)
+    {
+        await using var connection =
+            _connectionFactory.CreateConnection();
+
+        const string sql = @"
+            UPDATE Tickets
+            SET
+                AssignedToUserId = @AssignedToUserId,
+                StatusId = @StatusId,
+                UpdatedAt = @UpdatedAt
+            WHERE TicketId = @TicketId;";
+
+        var rowsAffected = await connection.ExecuteAsync(sql, ticket);
+
+        return rowsAffected > 0;
+    }
 }

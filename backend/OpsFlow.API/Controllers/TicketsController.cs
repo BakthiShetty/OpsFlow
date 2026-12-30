@@ -111,4 +111,32 @@ public async Task<IActionResult> UpdateTicket(
         message = "Ticket updated successfully."
     });
 }
+
+[HttpPut("{id:int}/assign")]
+[Authorize(Roles = "SupportManager,Admin")]
+public async Task<IActionResult> AssignTicket(
+    int id,
+    [FromBody] AssignTicketRequest request)
+{
+    var command = new AssignTicketCommand
+    {
+        TicketId = id,
+        AssignedToUserId = request.AssignedToUserId
+    };
+
+    var result = await _mediator.Send(command);
+
+    if (!result)
+    {
+        return NotFound(new
+        {
+            message = "Ticket not found."
+        });
+    }
+
+    return Ok(new
+    {
+        message = "Ticket assigned successfully."
+    });
+}
 }

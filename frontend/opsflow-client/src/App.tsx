@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import LoginPage from './pages/LoginPage'
 import ProtectedRoute from './components/ProtectedRoute'
+import DashboardPage from './pages/DashboardPage'
 function App() {
   return (
     <BrowserRouter>
@@ -9,14 +10,23 @@ function App() {
 
         <Route path="/login" element={<LoginPage />} />
 
-        <Route
+   <Route
   path="/dashboard"
   element={
     <ProtectedRoute>
-      <h1>OpsFlow Dashboard</h1>
+      <DashboardPage />
     </ProtectedRoute>
   }
 />
+
+        <Route
+          path="/users"
+          element={
+            <ProtectedRoute allowedRoles={['Admin']}>
+              <h1>User Management</h1>
+            </ProtectedRoute>
+          }
+        />
 
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>

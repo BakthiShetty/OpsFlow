@@ -5,7 +5,7 @@ using OpsFlow.API.Models.Responses;
 using OpsFlow.Application.Interfaces;
 using OpsFlow.Application.Interfaces.Repositories;
 using OpsFlow.Domain.Entities;
-
+using System.Linq;
 namespace OpsFlow.API.Controllers;
 
 [ApiController]
@@ -162,15 +162,16 @@ public class AuthController : ControllerBase
 
         await _refreshTokenRepository.CreateAsync(refreshTokenEntity);
 
-        return new LoginResponse
-        {
-            UserId = user.UserId,
-            FullName = user.FullName,
-            Email = user.Email,
-            AccessToken = accessToken,
-            ExpiresAt = accessTokenExpiry,
-            RefreshToken = refreshToken,
-            RefreshTokenExpiresAt = refreshTokenExpiry
-        };
+      return new LoginResponse
+{
+    UserId = user.UserId,
+    FullName = user.FullName,
+    Email = user.Email,
+    Roles = roles.Select(role => role.RoleName).ToList(),
+    AccessToken = accessToken,
+    ExpiresAt = accessTokenExpiry,
+    RefreshToken = refreshToken,
+    RefreshTokenExpiresAt = refreshTokenExpiry
+};
     }
 }

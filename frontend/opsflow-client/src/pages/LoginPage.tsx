@@ -1,3 +1,4 @@
+
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -9,7 +10,9 @@ import {
   Typography,
   Alert,
 } from '@mui/material'
+
 import { login } from '../services/authService'
+import { saveRefreshToken } from '../services/tokenService'
 import { useAuth } from '../hooks/useAuth'
 
 function LoginPage() {
@@ -18,8 +21,9 @@ function LoginPage() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  const { setUser } = useAuth()
-const navigate = useNavigate()
+  const { setUser, setAccessToken } = useAuth()
+  const navigate = useNavigate()
+
   const handleLogin = async (
     event: FormEvent<HTMLFormElement>
   ) => {
@@ -30,14 +34,17 @@ const navigate = useNavigate()
     try {
       const response = await login({ email, password })
 
+      saveRefreshToken(response.refreshToken)
+      setAccessToken(response.accessToken)
+
       setUser({
         userId: response.userId,
         fullName: response.fullName,
         email: response.email,
+        roles: response.roles,
       })
 
-     navigate('/dashboard')
-
+      navigate('/dashboard')
     } catch {
       setError('Invalid email or password. Please try again.')
     } finally {

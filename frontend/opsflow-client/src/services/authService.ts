@@ -5,10 +5,11 @@ interface LoginRequest {
   password: string
 }
 
-interface LoginResponse {
+export interface LoginResponse {
   userId: number
   fullName: string
   email: string
+  roles: string[]
   accessToken: string
   expiresAt: string
   refreshToken: string
@@ -24,4 +25,21 @@ export const login = async (
   )
 
   return response.data
+}
+
+export const refreshSession = async (
+  refreshToken: string
+): Promise<LoginResponse> => {
+  const response = await api.post<LoginResponse>(
+    '/Auth/refresh',
+    { refreshToken }
+  )
+
+  return response.data
+}
+
+export const logoutSession = async (
+  refreshToken: string
+): Promise<void> => {
+  await api.post('/Auth/logout', { refreshToken })
 }

@@ -96,10 +96,19 @@ builder.Services.AddTransient(
     typeof(IPipelineBehavior<,>),
     typeof(ValidationBehavior<,>)
 );
-
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowReactApp", policy =>
+    {
+        policy
+            .WithOrigins("http://localhost:5173")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
 // 7. Build the application
 var app = builder.Build();
-
+app.UseCors("AllowReactApp");
 // 8. Configure middleware
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 

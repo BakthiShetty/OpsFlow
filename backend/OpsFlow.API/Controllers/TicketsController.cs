@@ -166,18 +166,22 @@ public async Task<IActionResult> UpdateTicketStatus(
     int id,
     [FromBody] UpdateTicketStatusRequest request)
 {
+    var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+
+    if (userIdClaim == null)
+        return Unauthorized();
+
     var command = new UpdateTicketStatusCommand
     {
         TicketId = id,
-        StatusId = request.StatusId
+        StatusId = request.StatusId,
+        ChangedByUserId = int.Parse(userIdClaim.Value)
     };
 
     var result = await _mediator.Send(command);
 
     if (!result)
-    {
         return NotFound(new { message = "Ticket not found." });
-    }
 
     return Ok(new { message = "Ticket status updated successfully." });
 }

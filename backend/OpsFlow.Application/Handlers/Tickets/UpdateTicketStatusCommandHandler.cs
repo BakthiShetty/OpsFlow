@@ -1,6 +1,7 @@
 using MediatR;
 using OpsFlow.Application.Commands.Tickets;
 using OpsFlow.Application.Interfaces.Repositories;
+using OpsFlow.Domain.Entities;
 
 namespace OpsFlow.Application.Handlers.Tickets;
 
@@ -8,11 +9,14 @@ public class UpdateTicketStatusCommandHandler
     : IRequestHandler<UpdateTicketStatusCommand, bool>
 {
     private readonly ITicketRepository _ticketRepository;
+    private readonly ITicketHistoryRepository _historyRepository;
 
     public UpdateTicketStatusCommandHandler(
-        ITicketRepository ticketRepository)
+        ITicketRepository ticketRepository,
+        ITicketHistoryRepository historyRepository)
     {
         _ticketRepository = ticketRepository;
+        _historyRepository = historyRepository;
     }
 
     public async Task<bool> Handle(
@@ -24,14 +28,15 @@ public class UpdateTicketStatusCommandHandler
         );
 
         if (ticket == null)
-        {
             return false;
-        }
 
-        var statusExists = await _ticketRepository
+        var oldStatus = await _ticketRepository
+            .GetStatusNameByIdAsync(ticket.StatusId);
+
+        var newStatus = await _ticketRepository
             .GetStatusNameByIdAsync(request.StatusId);
 
-        if (statusExists == null)
+        if (newStatus == null)
         {
             throw new InvalidOperationException(
                 "The selected ticket status does not exist."
@@ -41,11 +46,28 @@ public class UpdateTicketStatusCommandHandler
         ticket.StatusId = request.StatusId;
         ticket.UpdatedAt = DateTime.UtcNow;
 
-        if (statusExists == "Resolved")
+        if (newStatus == "Resolved")
         {
             ticket.ResolvedAt = DateTime.UtcNow;
         }
 
-        return await _ticketRepository.UpdateStatusAsync(ticket);
+        var updated = await _ticketRepository.UpdateStatusAsync(ticket);
+
+        if (!updated)
+            return false;
+
+        var history = new TicketHistory
+        {
+            TicketId = request.TicketId,
+            ChangedByUserId = request.ChangedByUserId,
+            FieldChanged = "Status",
+            OldValue = oldStatus,
+            NewValue = newStatus,
+            ChangedAt = DateTime.UtcNow
+        };
+
+        await _historyRepository.AddAsync(history);
+
+        return true;
     }
 }

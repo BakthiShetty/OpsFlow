@@ -1,4 +1,9 @@
 USE OpsFlowDB;
 SELECT *
-FROM TicketComments
-ORDER BY CreatedAt DESC;
+FROM Tickets
+WHERE TicketId = 1;
+
+SELECT *
+FROM TicketHistory
+WHERE TicketId = 1
+ORDER BY ChangedAt DESC;

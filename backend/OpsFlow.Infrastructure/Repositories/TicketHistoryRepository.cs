@@ -14,7 +14,7 @@ public class TicketHistoryRepository : ITicketHistoryRepository
         _connectionFactory = connectionFactory;
     }
 
-    public async Task<int> AddAsync(TicketHistory history)
+    public async Task AddAsync(TicketHistory history)
     {
         using var connection = _connectionFactory.CreateConnection();
 
@@ -40,6 +40,29 @@ public class TicketHistoryRepository : ITicketHistoryRepository
 
             SELECT CAST(SCOPE_IDENTITY() AS INT);";
 
-        return await connection.QuerySingleAsync<int>(sql, history);
+        await connection.QuerySingleAsync<int>(sql, history);
     }
+
+            public async Task<IEnumerable<TicketHistory>> GetByTicketIdAsync(int ticketId)
+{
+    using var connection = _connectionFactory.CreateConnection();
+
+    const string sql = @"
+        SELECT
+            HistoryId,
+            TicketId,
+            ChangedByUserId,
+            FieldChanged,
+            OldValue,
+            NewValue,
+            ChangedAt
+        FROM TicketHistory
+        WHERE TicketId = @TicketId
+        ORDER BY ChangedAt DESC";
+
+    return await connection.QueryAsync<TicketHistory>(
+        sql,
+        new { TicketId = ticketId }
+    );
+}
 }

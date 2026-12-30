@@ -4,5 +4,6 @@ namespace OpsFlow.Application.Interfaces.Repositories;
 
 public interface ITicketHistoryRepository
 {
-    Task<int> AddAsync(TicketHistory history);
+    Task AddAsync(TicketHistory history);
+    Task<IEnumerable<TicketHistory>> GetByTicketIdAsync(int ticketId);
 }

@@ -222,4 +222,14 @@ public async Task<IActionResult> GetTicketComments(int id)
 
     return Ok(comments);
 }
+
+[HttpGet("{id:int}/history")]
+public async Task<IActionResult> GetTicketHistory(int id)
+{
+    var history = await _mediator.Send(
+        new GetTicketHistoryQuery { TicketId = id }
+    );
+
+    return Ok(history);
+}
 }

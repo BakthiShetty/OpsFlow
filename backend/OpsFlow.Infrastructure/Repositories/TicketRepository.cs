@@ -155,4 +155,35 @@ public class TicketRepository : ITicketRepository
         new { UserId = userId }
     );
 }
+public async Task<string?> GetStatusNameByIdAsync(int statusId)
+{
+    using var connection = _connectionFactory.CreateConnection();
+
+    const string sql = @"
+        SELECT StatusName
+        FROM TicketStatuses
+        WHERE StatusId = @StatusId";
+
+    return await connection.QuerySingleOrDefaultAsync<string>(
+        sql,
+        new { StatusId = statusId }
+    );
+}
+
+public async Task<bool> UpdateStatusAsync(Ticket ticket)
+{
+    using var connection = _connectionFactory.CreateConnection();
+
+    const string sql = @"
+        UPDATE Tickets
+        SET StatusId = @StatusId,
+            UpdatedAt = @UpdatedAt,
+            ResolvedAt = @ResolvedAt
+        WHERE TicketId = @TicketId";
+
+    var rowsAffected = await connection.ExecuteAsync(sql, ticket);
+
+    return rowsAffected > 0;
+}
+
 }

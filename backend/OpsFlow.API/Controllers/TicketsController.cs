@@ -160,4 +160,25 @@ public async Task<IActionResult> GetMyAssignedTickets()
 
     return Ok(tickets);
 }
+    [HttpPut("{id:int}/status")]
+[Authorize(Roles = "SupportEngineer,SupportManager,Admin")]
+public async Task<IActionResult> UpdateTicketStatus(
+    int id,
+    [FromBody] UpdateTicketStatusRequest request)
+{
+    var command = new UpdateTicketStatusCommand
+    {
+        TicketId = id,
+        StatusId = request.StatusId
+    };
+
+    var result = await _mediator.Send(command);
+
+    if (!result)
+    {
+        return NotFound(new { message = "Ticket not found." });
+    }
+
+    return Ok(new { message = "Ticket status updated successfully." });
+}
 }

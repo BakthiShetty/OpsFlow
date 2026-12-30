@@ -25,4 +25,13 @@ public interface ITicketRepository
     Task<int> AddCommentAsync(TicketComment comment);
 
     Task<IEnumerable<TicketComment>> GetCommentsByTicketIdAsync(int ticketId);
+
+    Task<IEnumerable<Ticket>> GetFilteredAsync(
+    string? search,
+    int? statusId,
+    int? priorityId,
+    int? categoryId,
+    int pageNumber,
+    int pageSize
+);
 }

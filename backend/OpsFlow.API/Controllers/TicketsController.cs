@@ -73,11 +73,25 @@ public async Task<IActionResult> GetTicketById(int id)
 }
 
 [HttpGet]
-public async Task<IActionResult> GetAllTickets()
+public async Task<IActionResult> GetAllTickets(
+    [FromQuery] string? search,
+    [FromQuery] int? statusId,
+    [FromQuery] int? priorityId,
+    [FromQuery] int? categoryId,
+    [FromQuery] int pageNumber = 1,
+    [FromQuery] int pageSize = 10)
 {
-    var tickets = await _mediator.Send(
-        new GetAllTicketsQuery()
-    );
+    var query = new GetFilteredTicketsQuery
+    {
+        Search = search,
+        StatusId = statusId,
+        PriorityId = priorityId,
+        CategoryId = categoryId,
+        PageNumber = pageNumber,
+        PageSize = pageSize
+    };
+
+    var tickets = await _mediator.Send(query);
 
     return Ok(tickets);
 }

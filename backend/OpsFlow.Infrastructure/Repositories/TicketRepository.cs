@@ -232,4 +232,41 @@ public async Task<IEnumerable<TicketComment>> GetCommentsByTicketIdAsync(
         new { TicketId = ticketId }
     );
 }
+
+public async Task<IEnumerable<Ticket>> GetFilteredAsync(
+    string? search,
+    int? statusId,
+    int? priorityId,
+    int? categoryId,
+    int pageNumber,
+    int pageSize)
+{
+    using var connection = _connectionFactory.CreateConnection();
+
+    const string sql = @"
+        SELECT *
+        FROM Tickets
+        WHERE
+            (@Search IS NULL OR Title LIKE '%' + @Search + '%')
+            AND (@StatusId IS NULL OR StatusId = @StatusId)
+            AND (@PriorityId IS NULL OR PriorityId = @PriorityId)
+            AND (@CategoryId IS NULL OR CategoryId = @CategoryId)
+        ORDER BY CreatedAt DESC
+        OFFSET @Offset ROWS
+        FETCH NEXT @PageSize ROWS ONLY";
+
+    var offset = (Math.Max(pageNumber, 1) - 1) * Math.Clamp(pageSize, 1, 100);
+
+    return await connection.QueryAsync<Ticket>(
+        sql,
+        new
+        {
+            Search = string.IsNullOrWhiteSpace(search) ? null : search,
+            StatusId = statusId,
+            PriorityId = priorityId,
+            CategoryId = categoryId,
+            Offset = offset,
+            PageSize = Math.Clamp(pageSize, 1, 100)
+        });
+}
 }

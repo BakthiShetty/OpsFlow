@@ -23,4 +23,8 @@ public class Ticket
     public DateTime UpdatedAt { get; set; }
 
     public DateTime? ResolvedAt { get; set; }
+
+    public string? CreatedByName { get; set; }
+
+public string? AssignedToName { get; set; }
 }

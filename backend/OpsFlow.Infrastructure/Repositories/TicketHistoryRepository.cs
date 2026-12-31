@@ -43,22 +43,26 @@ public class TicketHistoryRepository : ITicketHistoryRepository
         await connection.QuerySingleAsync<int>(sql, history);
     }
 
-            public async Task<IEnumerable<TicketHistory>> GetByTicketIdAsync(int ticketId)
+           public async Task<IEnumerable<TicketHistory>> GetByTicketIdAsync(
+    int ticketId)
 {
     using var connection = _connectionFactory.CreateConnection();
 
     const string sql = @"
         SELECT
-            HistoryId,
-            TicketId,
-            ChangedByUserId,
-            FieldChanged,
-            OldValue,
-            NewValue,
-            ChangedAt
-        FROM TicketHistory
-        WHERE TicketId = @TicketId
-        ORDER BY ChangedAt DESC";
+            h.HistoryId,
+            h.TicketId,
+            h.ChangedByUserId,
+            u.FullName AS ChangedByName,
+            h.FieldChanged,
+            h.OldValue,
+            h.NewValue,
+            h.ChangedAt
+        FROM TicketHistory h
+        LEFT JOIN Users u
+            ON h.ChangedByUserId = u.UserId
+        WHERE h.TicketId = @TicketId
+        ORDER BY h.ChangedAt DESC";
 
     return await connection.QueryAsync<TicketHistory>(
         sql,

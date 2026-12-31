@@ -11,12 +11,15 @@ export interface Ticket {
   createdAt: string
   updatedAt: string
   resolvedAt: string | null
+  createdByName?: string | null
+assignedToName?: string | null
 }
 
 export interface TicketComment {
   commentId: number
   ticketId: number
   userId: number
+  userName?: string | null
   commentText: string
   createdAt: string
 }
@@ -29,6 +32,7 @@ export interface TicketHistory {
   oldValue: string | null
   newValue: string | null
   changedAt: string
+  changedByName?: string | null
 }
 
 export interface TicketFilters {

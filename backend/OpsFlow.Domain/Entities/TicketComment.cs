@@ -7,4 +7,5 @@ public class TicketComment
     public int UserId { get; set; }
     public string CommentText { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; }
+    public string? UserName { get; set; }
 }

@@ -9,4 +9,6 @@ public class TicketHistory
     public string? OldValue { get; set; }
     public string? NewValue { get; set; }
     public DateTime ChangedAt { get; set; }
+
+    public string? ChangedByName { get; set; }
 }

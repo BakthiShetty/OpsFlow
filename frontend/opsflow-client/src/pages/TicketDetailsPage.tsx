@@ -87,16 +87,17 @@ function TicketDetailsPage() {
   }
 
   useEffect(() => {
-  if (invalidTicketId) {
-    return
-  }
+    if (invalidTicketId) {
+      return
+    }
 
-  const fetchData = async () => {
-    await loadTicketData()
-  }
+    const fetchData = async () => {
+      await loadTicketData()
+    }
 
-  fetchData()
-}, [ticketId, invalidTicketId])
+    fetchData()
+  }, [ticketId, invalidTicketId])
+
   const handleAddComment = async () => {
     if (!commentText.trim()) {
       setActionError('Please enter a comment.')
@@ -204,7 +205,6 @@ function TicketDetailsPage() {
 
   return (
     <Box sx={{ p: { xs: 2, md: 4 } }}>
-
       {/* Page heading */}
       <Box
         sx={{
@@ -277,7 +277,6 @@ function TicketDetailsPage() {
               <Typography color="text.secondary" variant="body2">
                 Priority
               </Typography>
-
               <Typography sx={{ fontWeight: 'bold' }}>
                 {getPriorityName(ticket.priorityId)}
               </Typography>
@@ -287,7 +286,6 @@ function TicketDetailsPage() {
               <Typography color="text.secondary" variant="body2">
                 Status
               </Typography>
-
               <Typography sx={{ fontWeight: 'bold' }}>
                 {getStatusName(ticket.statusId)}
               </Typography>
@@ -297,7 +295,6 @@ function TicketDetailsPage() {
               <Typography color="text.secondary" variant="body2">
                 Category
               </Typography>
-
               <Typography sx={{ fontWeight: 'bold' }}>
                 {getCategoryName(ticket.categoryId)}
               </Typography>
@@ -307,9 +304,8 @@ function TicketDetailsPage() {
               <Typography color="text.secondary" variant="body2">
                 Created By
               </Typography>
-
               <Typography sx={{ fontWeight: 'bold' }}>
-                {ticket.createdByUserId}
+                {ticket.createdByName ?? 'Unknown User'}
               </Typography>
             </Box>
 
@@ -317,9 +313,8 @@ function TicketDetailsPage() {
               <Typography color="text.secondary" variant="body2">
                 Assigned To
               </Typography>
-
               <Typography sx={{ fontWeight: 'bold' }}>
-                {ticket.assignedToUserId ?? 'Not assigned'}
+                {ticket.assignedToName ?? 'Not assigned'}
               </Typography>
             </Box>
           </Box>
@@ -413,7 +408,7 @@ function TicketDetailsPage() {
                   <ListItemText
                     primary={comment.commentText}
                     secondary={
-                      `User ${comment.userId} • ${
+                      `${comment.userName ?? `User ${comment.userId}`} • ${
                         new Date(comment.createdAt).toLocaleString()
                       }`
                     }
@@ -469,7 +464,7 @@ function TicketDetailsPage() {
                   <ListItemText
                     primary={item.fieldChanged}
                     secondary={
-                      `Changed by User ${item.changedByUserId} • ` +
+                      `Changed by ${item.changedByName ?? `User ${item.changedByUserId}`} • ` +
                       `${item.oldValue ?? 'None'} → ${item.newValue ?? 'None'} • ` +
                       `${new Date(item.changedAt).toLocaleString()}`
                     }

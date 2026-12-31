@@ -57,23 +57,37 @@ public class TicketRepository : ITicketRepository
     }
 
     public async Task<Ticket?> GetByIdAsync(int ticketId)
-    {
-        await using var connection =
-            _connectionFactory.CreateConnection();
+{
+    await using var connection =
+        _connectionFactory.CreateConnection();
 
-        const string sql = @"
-            SELECT
-                TicketId, Title, Description, CreatedByUserId,
-                AssignedToUserId, CategoryId, PriorityId,
-                StatusId, CreatedAt, UpdatedAt, ResolvedAt
-            FROM Tickets
-            WHERE TicketId = @TicketId;";
+    const string sql = @"
+        SELECT
+            t.TicketId,
+            t.Title,
+            t.Description,
+            t.CreatedByUserId,
+            creator.FullName AS CreatedByName,
+            t.AssignedToUserId,
+            assignee.FullName AS AssignedToName,
+            t.CategoryId,
+            t.PriorityId,
+            t.StatusId,
+            t.CreatedAt,
+            t.UpdatedAt,
+            t.ResolvedAt
+        FROM Tickets t
+        LEFT JOIN Users creator
+            ON t.CreatedByUserId = creator.UserId
+        LEFT JOIN Users assignee
+            ON t.AssignedToUserId = assignee.UserId
+        WHERE t.TicketId = @TicketId;";
 
-        return await connection.QuerySingleOrDefaultAsync<Ticket>(
-            sql,
-            new { TicketId = ticketId }
-        );
-    }
+    return await connection.QuerySingleOrDefaultAsync<Ticket>(
+        sql,
+        new { TicketId = ticketId }
+    );
+}
 
     public async Task<IEnumerable<Ticket>> GetAllAsync()
     {
@@ -219,14 +233,17 @@ public async Task<IEnumerable<TicketComment>> GetCommentsByTicketIdAsync(
 
     const string sql = @"
         SELECT
-            CommentId,
-            TicketId,
-            UserId,
-            CommentText,
-            CreatedAt
-        FROM TicketComments
-        WHERE TicketId = @TicketId
-        ORDER BY CreatedAt ASC";
+            c.CommentId,
+            c.TicketId,
+            c.UserId,
+            u.FullName AS UserName,
+            c.CommentText,
+            c.CreatedAt
+        FROM TicketComments c
+        LEFT JOIN Users u
+            ON c.UserId = u.UserId
+        WHERE c.TicketId = @TicketId
+        ORDER BY c.CreatedAt ASC";
 
     return await connection.QueryAsync<TicketComment>(
         sql,

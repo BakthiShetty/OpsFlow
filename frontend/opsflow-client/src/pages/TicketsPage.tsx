@@ -75,9 +75,15 @@ const TicketsPage = () => {
 
   return (
     <Box>
-      <Typography variant="h4" fontWeight="bold" sx={{ mb: 1 }}>
-        Tickets Management
-      </Typography>
+    <Typography
+  variant="h4"
+  sx={{
+    fontWeight: 'bold',
+    mb: 1,
+  }}
+>
+  Tickets Management
+</Typography>
 
       <Typography color="text.secondary" sx={{ mb: 3 }}>
         View, search and manage service tickets.

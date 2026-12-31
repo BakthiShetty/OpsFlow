@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 import {
   Alert,
@@ -19,10 +20,17 @@ import {
 import { getMyAssignedTickets } from '../services/ticketService'
 import type { Ticket } from '../types/ticket'
 
+import {
+  getPriorityName,
+  getStatusName,
+} from '../utils/ticketLookups'
+
 function MyWorkPage() {
   const [tickets, setTickets] = useState<Ticket[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+
+  const navigate = useNavigate()
 
   useEffect(() => {
     const fetchTickets = async () => {
@@ -111,11 +119,11 @@ function MyWorkPage() {
                 </TableCell>
 
                 <TableCell>
-                  <strong>Priority ID</strong>
+                  <strong>Priority</strong>
                 </TableCell>
 
                 <TableCell>
-                  <strong>Status ID</strong>
+                  <strong>Status</strong>
                 </TableCell>
 
                 <TableCell>
@@ -129,6 +137,10 @@ function MyWorkPage() {
                 <TableRow
                   key={ticket.ticketId}
                   hover
+                  sx={{ cursor: 'pointer' }}
+                  onClick={() =>
+                    navigate(`/tickets/${ticket.ticketId}`)
+                  }
                 >
                   <TableCell>
                     #{ticket.ticketId}
@@ -144,14 +156,14 @@ function MyWorkPage() {
 
                   <TableCell>
                     <Chip
-                      label={ticket.priorityId}
+                      label={getPriorityName(ticket.priorityId)}
                       size="small"
                     />
                   </TableCell>
 
                   <TableCell>
                     <Chip
-                      label={ticket.statusId}
+                      label={getStatusName(ticket.statusId)}
                       size="small"
                       color="primary"
                     />

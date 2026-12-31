@@ -1,4 +1,4 @@
-import MyWorkPage from './pages/MyWorkPage'
+
 import {
   BrowserRouter,
   Routes,
@@ -8,23 +8,28 @@ import {
 
 import LoginPage from './pages/LoginPage'
 import DashboardPage from './pages/DashboardPage'
+import MyWorkPage from './pages/MyWorkPage'
+import TicketDetailsPage from './pages/TicketDetailsPage'
+
 import ProtectedRoute from './components/ProtectedRoute'
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
+        {/* Default route */}
         <Route
           path="/"
           element={<Navigate to="/login" replace />}
         />
 
+        {/* Login */}
         <Route
           path="/login"
           element={<LoginPage />}
         />
 
-        {/* All logged-in users */}
+        {/* Dashboard - All logged-in users */}
         <Route
           path="/dashboard"
           element={
@@ -34,7 +39,7 @@ function App() {
           }
         />
 
-        {/* Admin only */}
+        {/* User Management - Admin only */}
         <Route
           path="/users"
           element={
@@ -44,17 +49,17 @@ function App() {
           }
         />
 
-        {/* Support Engineer only */}
-       <Route
-  path="/my-work"
-  element={
-    <ProtectedRoute allowedRoles={['SupportEngineer']}>
-      <MyWorkPage />
-    </ProtectedRoute>
-  }
-/>
+        {/* My Work - Support Engineer only */}
+        <Route
+          path="/my-work"
+          element={
+            <ProtectedRoute allowedRoles={['SupportEngineer']}>
+              <MyWorkPage />
+            </ProtectedRoute>
+          }
+        />
 
-        {/* Employee, Support Manager and Support Engineer */}
+        {/* Tickets list */}
         <Route
           path="/tickets"
           element={
@@ -70,6 +75,24 @@ function App() {
           }
         />
 
+        {/* Individual ticket details */}
+        <Route
+          path="/tickets/:id"
+          element={
+            <ProtectedRoute
+              allowedRoles={[
+                'Employee',
+                'SupportManager',
+                'SupportEngineer',
+                'Admin',
+              ]}
+            >
+              <TicketDetailsPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Unknown routes */}
         <Route
           path="*"
           element={<Navigate to="/dashboard" replace />}

@@ -87,18 +87,16 @@ function TicketDetailsPage() {
   }
 
   useEffect(() => {
-    if (invalidTicketId) {
-      setLoading(false)
-      return
-    }
+  if (invalidTicketId) {
+    return
+  }
 
-    const fetchData = async () => {
-      await loadTicketData()
-    }
+  const fetchData = async () => {
+    await loadTicketData()
+  }
 
-    fetchData()
-  }, [ticketId, invalidTicketId])
-
+  fetchData()
+}, [ticketId, invalidTicketId])
   const handleAddComment = async () => {
     if (!commentText.trim()) {
       setActionError('Please enter a comment.')

@@ -5,7 +5,7 @@ import {
   Route,
   Navigate,
 } from 'react-router-dom'
-
+import UsersPage from './pages/UsersPage'
 import TicketsPage from './pages/TicketsPage'
 import LoginPage from './pages/LoginPage'
 import DashboardPage from './pages/DashboardPage'
@@ -37,14 +37,14 @@ function App() {
           }
         />
 
-        <Route
-          path="/users"
-          element={
-            <ProtectedRoute allowedRoles={['Admin']}>
-              <h1>User Management</h1>
-            </ProtectedRoute>
-          }
-        />
+       <Route
+  path="/users"
+  element={
+    <ProtectedRoute allowedRoles={['Admin']}>
+      <UsersPage />
+    </ProtectedRoute>
+  }
+/>
 
         <Route
           path="/my-work"

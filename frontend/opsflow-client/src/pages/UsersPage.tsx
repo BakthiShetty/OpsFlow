@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Alert,
   Box,
@@ -27,6 +27,8 @@ import {
   getAllRoles,
   createUser,
   assignRole,
+  updateUser,
+  deactivateUser,
 } from '../services/userService'
 
 import type { User, Role } from '../types/user'
@@ -37,9 +39,9 @@ const UsersPage = () => {
 
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-
   const [search, setSearch] = useState('')
 
+  // Create user state
   const [openDialog, setOpenDialog] = useState(false)
   const [saving, setSaving] = useState(false)
 
@@ -48,28 +50,19 @@ const UsersPage = () => {
   const [password, setPassword] = useState('')
   const [roleId, setRoleId] = useState<number | ''>('')
 
- const loadData = useCallback(async () => {
-  try {
-    setLoading(true)
-    setError('')
+  // Edit user state
+  const [openEditDialog, setOpenEditDialog] = useState(false)
+  const [editingUser, setEditingUser] = useState<User | null>(null)
+  const [editFullName, setEditFullName] = useState('')
+  const [editEmail, setEditEmail] = useState('')
+  const [editIsActive, setEditIsActive] = useState(true)
 
-    const [usersData, rolesData] = await Promise.all([
-      getAllUsers(),
-      getAllRoles(),
-    ])
-
-    setUsers(usersData)
-    setRoles(rolesData)
-  } catch {
-    setError('Unable to load users. Please try again.')
-  } finally {
-    setLoading(false)
-  }
-}, [])
-
-useEffect(() => {
-  const fetchData = async () => {
+  // Refresh users and roles
+  const loadData = async () => {
     try {
+      setLoading(true)
+      setError('')
+
       const [usersData, rolesData] = await Promise.all([
         getAllUsers(),
         getAllRoles(),
@@ -84,9 +77,27 @@ useEffect(() => {
     }
   }
 
-  fetchData()
-}, [])
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [usersData, rolesData] = await Promise.all([
+          getAllUsers(),
+          getAllRoles(),
+        ])
 
+        setUsers(usersData)
+        setRoles(rolesData)
+      } catch {
+        setError('Unable to load users. Please try again.')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchData()
+  }, [])
+
+  // Create user
   const handleCreateUser = async () => {
     if (!fullName.trim() || !email.trim() || !password || roleId === '') {
       setError('Please fill in all fields.')
@@ -106,7 +117,6 @@ useEffect(() => {
       await assignRole(newUser.userId, roleId)
 
       setOpenDialog(false)
-
       setFullName('')
       setEmail('')
       setPassword('')
@@ -114,11 +124,68 @@ useEffect(() => {
 
       await loadData()
     } catch {
-      setError(
-        'Unable to complete user creation. Check the details and try again. If the user was created but role assignment failed, refresh the user list before retrying.'
-      )
+      setError('Unable to complete user creation. Please check the details.')
     } finally {
       setSaving(false)
+    }
+  }
+
+  // Open edit dialog with existing user details
+  const handleEditClick = (user: User) => {
+    setEditingUser(user)
+    setEditFullName(user.fullName)
+    setEditEmail(user.email)
+    setEditIsActive(user.isActive)
+    setError('')
+    setOpenEditDialog(true)
+  }
+
+  // Update user
+  const handleUpdateUser = async () => {
+    if (!editingUser) return
+
+    if (!editFullName.trim() || !editEmail.trim()) {
+      setError('Full name and email are required.')
+      return
+    }
+
+    try {
+      setSaving(true)
+      setError('')
+
+      await updateUser(editingUser.userId, {
+        fullName: editFullName,
+        email: editEmail,
+        isActive: editIsActive,
+      })
+
+      setOpenEditDialog(false)
+      setEditingUser(null)
+
+      await loadData()
+    } catch {
+      setError('Unable to update user. Please check the details.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  // Deactivate user
+  const handleDeactivateUser = async (user: User) => {
+    const confirmed = window.confirm(
+      `Are you sure you want to deactivate ${user.fullName}?`
+    )
+
+    if (!confirmed) return
+
+    try {
+      setError('')
+
+      await deactivateUser(user.userId)
+
+      await loadData()
+    } catch {
+      setError('Unable to deactivate user. Please try again.')
     }
   }
 
@@ -130,6 +197,7 @@ useEffect(() => {
 
   return (
     <Box>
+      {/* Page heading */}
       <Box
         sx={{
           display: 'flex',
@@ -139,10 +207,7 @@ useEffect(() => {
         }}
       >
         <Box>
-          <Typography
-            variant="h4"
-            sx={{ fontWeight: 'bold', mb: 1 }}
-          >
+          <Typography variant="h4" sx={{ fontWeight: 'bold', mb: 1 }}>
             User Management
           </Typography>
 
@@ -169,6 +234,7 @@ useEffect(() => {
         </Alert>
       )}
 
+      {/* Search */}
       <TextField
         fullWidth
         label="Search users"
@@ -177,6 +243,7 @@ useEffect(() => {
         sx={{ mb: 3 }}
       />
 
+      {/* Users table */}
       <Paper>
         {loading ? (
           <Box sx={{ display: 'flex', justifyContent: 'center', p: 4 }}>
@@ -192,13 +259,14 @@ useEffect(() => {
                   <TableCell><strong>Email</strong></TableCell>
                   <TableCell><strong>Status</strong></TableCell>
                   <TableCell><strong>Created At</strong></TableCell>
+                  <TableCell><strong>Actions</strong></TableCell>
                 </TableRow>
               </TableHead>
 
               <TableBody>
                 {filteredUsers.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={5} align="center">
+                    <TableCell colSpan={6} align="center">
                       No users found.
                     </TableCell>
                   </TableRow>
@@ -220,6 +288,26 @@ useEffect(() => {
                       <TableCell>
                         {new Date(user.createdAt).toLocaleDateString()}
                       </TableCell>
+
+                      <TableCell>
+                        <Box sx={{ display: 'flex', gap: 1 }}>
+                          <Button
+                            size="small"
+                            onClick={() => handleEditClick(user)}
+                          >
+                            Edit
+                          </Button>
+
+                          <Button
+                            size="small"
+                            color="error"
+                            disabled={!user.isActive}
+                            onClick={() => handleDeactivateUser(user)}
+                          >
+                            Deactivate
+                          </Button>
+                        </Box>
+                      </TableCell>
                     </TableRow>
                   ))
                 )}
@@ -229,6 +317,7 @@ useEffect(() => {
         )}
       </Paper>
 
+      {/* Create User Dialog */}
       <Dialog
         open={openDialog}
         onClose={() => {
@@ -296,6 +385,68 @@ useEffect(() => {
             disabled={saving}
           >
             {saving ? 'Creating...' : 'Create User'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Edit User Dialog */}
+      <Dialog
+        open={openEditDialog}
+        onClose={() => {
+          if (!saving) setOpenEditDialog(false)
+        }}
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle>Edit User</DialogTitle>
+
+        <DialogContent>
+          <TextField
+            fullWidth
+            label="Full Name"
+            value={editFullName}
+            onChange={(event) => setEditFullName(event.target.value)}
+            margin="normal"
+          />
+
+          <TextField
+            fullWidth
+            label="Email"
+            type="email"
+            value={editEmail}
+            onChange={(event) => setEditEmail(event.target.value)}
+            margin="normal"
+          />
+
+          <TextField
+            fullWidth
+            select
+            label="Status"
+            value={editIsActive ? 'true' : 'false'}
+            onChange={(event) =>
+              setEditIsActive(event.target.value === 'true')
+            }
+            margin="normal"
+          >
+            <MenuItem value="true">Active</MenuItem>
+            <MenuItem value="false">Inactive</MenuItem>
+          </TextField>
+        </DialogContent>
+
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button
+            onClick={() => setOpenEditDialog(false)}
+            disabled={saving}
+          >
+            Cancel
+          </Button>
+
+          <Button
+            variant="contained"
+            onClick={handleUpdateUser}
+            disabled={saving}
+          >
+            {saving ? 'Saving...' : 'Save Changes'}
           </Button>
         </DialogActions>
       </Dialog>

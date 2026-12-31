@@ -1,4 +1,4 @@
-
+import MyWorkPage from './pages/MyWorkPage'
 import {
   BrowserRouter,
   Routes,
@@ -45,14 +45,14 @@ function App() {
         />
 
         {/* Support Engineer only */}
-        <Route
-          path="/my-work"
-          element={
-            <ProtectedRoute allowedRoles={['SupportEngineer']}>
-              <h1>My Assigned Tickets</h1>
-            </ProtectedRoute>
-          }
-        />
+       <Route
+  path="/my-work"
+  element={
+    <ProtectedRoute allowedRoles={['SupportEngineer']}>
+      <MyWorkPage />
+    </ProtectedRoute>
+  }
+/>
 
         {/* Employee, Support Manager and Support Engineer */}
         <Route

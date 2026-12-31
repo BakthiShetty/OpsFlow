@@ -1,12 +1,9 @@
 
 import api from './api'
-import type {
-  Ticket,
-  TicketComment,
-  TicketHistory,
-} from '../types/ticket'
+import type { Ticket,  TicketComment,
+  TicketHistory, TicketFilters, PagedResult } from '../types/ticket'
 
-export const getMyAssignedTickets = async (): Promise<Ticket[]> => {
+  export const getMyAssignedTickets = async (): Promise<Ticket[]> => {
   const response = await api.get<Ticket[]>('/Tickets/my-assigned')
   return response.data
 }
@@ -52,4 +49,14 @@ export const updateTicketStatus = async (
   await api.put(`/Tickets/${ticketId}/status`, {
     statusId,
   })
+}
+
+export const getAllTickets = async (
+  filters: TicketFilters
+): Promise<PagedResult<Ticket>> => {
+  const response = await api.get('/Tickets', {
+    params: filters,
+  })
+
+  return response.data
 }

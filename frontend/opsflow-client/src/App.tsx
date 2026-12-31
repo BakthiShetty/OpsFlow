@@ -6,6 +6,7 @@ import {
   Navigate,
 } from 'react-router-dom'
 
+import TicketsPage from './pages/TicketsPage'
 import LoginPage from './pages/LoginPage'
 import DashboardPage from './pages/DashboardPage'
 import MyWorkPage from './pages/MyWorkPage'
@@ -17,19 +18,16 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Default route */}
         <Route
           path="/"
           element={<Navigate to="/login" replace />}
         />
 
-        {/* Login */}
         <Route
           path="/login"
           element={<LoginPage />}
         />
 
-        {/* Dashboard - All logged-in users */}
         <Route
           path="/dashboard"
           element={
@@ -39,7 +37,6 @@ function App() {
           }
         />
 
-        {/* User Management - Admin only */}
         <Route
           path="/users"
           element={
@@ -49,7 +46,6 @@ function App() {
           }
         />
 
-        {/* My Work - Support Engineer only */}
         <Route
           path="/my-work"
           element={
@@ -59,7 +55,6 @@ function App() {
           }
         />
 
-        {/* Tickets list */}
         <Route
           path="/tickets"
           element={
@@ -70,12 +65,11 @@ function App() {
                 'SupportEngineer',
               ]}
             >
-              <h1>Tickets</h1>
+              <TicketsPage />
             </ProtectedRoute>
           }
         />
 
-        {/* Individual ticket details */}
         <Route
           path="/tickets/:id"
           element={
@@ -92,7 +86,6 @@ function App() {
           }
         />
 
-        {/* Unknown routes */}
         <Route
           path="*"
           element={<Navigate to="/dashboard" replace />}

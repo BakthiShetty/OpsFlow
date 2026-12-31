@@ -2,6 +2,7 @@ using Dapper;
 using OpsFlow.Application.Interfaces.Repositories;
 using OpsFlow.Domain.Entities;
 using OpsFlow.Infrastructure.Data;
+using OpsFlow.Application.DTOs.Common;
 
 namespace OpsFlow.Infrastructure.Repositories;
 
@@ -233,7 +234,7 @@ public async Task<IEnumerable<TicketComment>> GetCommentsByTicketIdAsync(
     );
 }
 
-public async Task<IEnumerable<Ticket>> GetFilteredAsync(
+public async Task<PagedResult<Ticket>> GetFilteredAsync(
     string? search,
     int? statusId,
     int? priorityId,
@@ -243,30 +244,64 @@ public async Task<IEnumerable<Ticket>> GetFilteredAsync(
 {
     using var connection = _connectionFactory.CreateConnection();
 
+    pageNumber = Math.Max(pageNumber, 1);
+    pageSize = Math.Clamp(pageSize, 1, 100);
+
+    var offset = (pageNumber - 1) * pageSize;
+
     const string sql = @"
-        SELECT *
+        SELECT COUNT(*)
+        FROM Tickets
+        WHERE
+            (@Search IS NULL OR Title LIKE '%' + @Search + '%')
+            AND (@StatusId IS NULL OR StatusId = @StatusId)
+            AND (@PriorityId IS NULL OR PriorityId = @PriorityId)
+            AND (@CategoryId IS NULL OR CategoryId = @CategoryId);
+
+        SELECT
+            TicketId,
+            Title,
+            Description,
+            CreatedByUserId,
+            AssignedToUserId,
+            CategoryId,
+            PriorityId,
+            StatusId,
+            CreatedAt,
+            UpdatedAt,
+            ResolvedAt
         FROM Tickets
         WHERE
             (@Search IS NULL OR Title LIKE '%' + @Search + '%')
             AND (@StatusId IS NULL OR StatusId = @StatusId)
             AND (@PriorityId IS NULL OR PriorityId = @PriorityId)
             AND (@CategoryId IS NULL OR CategoryId = @CategoryId)
-        ORDER BY CreatedAt DESC
+        ORDER BY CreatedAt DESC, TicketId DESC
         OFFSET @Offset ROWS
-        FETCH NEXT @PageSize ROWS ONLY";
+        FETCH NEXT @PageSize ROWS ONLY;";
 
-    var offset = (Math.Max(pageNumber, 1) - 1) * Math.Clamp(pageSize, 1, 100);
+    var parameters = new
+    {
+        Search = string.IsNullOrWhiteSpace(search) ? null : search,
+        StatusId = statusId,
+        PriorityId = priorityId,
+        CategoryId = categoryId,
+        Offset = offset,
+        PageSize = pageSize
+    };
 
-    return await connection.QueryAsync<Ticket>(
-        sql,
-        new
-        {
-            Search = string.IsNullOrWhiteSpace(search) ? null : search,
-            StatusId = statusId,
-            PriorityId = priorityId,
-            CategoryId = categoryId,
-            Offset = offset,
-            PageSize = Math.Clamp(pageSize, 1, 100)
-        });
+    using var result = await connection.QueryMultipleAsync(sql, parameters);
+
+    var totalCount = await result.ReadSingleAsync<int>();
+    var tickets = await result.ReadAsync<Ticket>();
+
+    return new PagedResult<Ticket>
+    {
+        Items = tickets,
+        TotalCount = totalCount,
+        PageNumber = pageNumber,
+        PageSize = pageSize
+    };
+
 }
 }

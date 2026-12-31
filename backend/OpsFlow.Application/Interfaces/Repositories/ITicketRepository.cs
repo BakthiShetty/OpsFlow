@@ -1,4 +1,5 @@
 using OpsFlow.Domain.Entities;
+using OpsFlow.Application.DTOs.Common;
 
 namespace OpsFlow.Application.Interfaces.Repositories;
 
@@ -26,12 +27,11 @@ public interface ITicketRepository
 
     Task<IEnumerable<TicketComment>> GetCommentsByTicketIdAsync(int ticketId);
 
-    Task<IEnumerable<Ticket>> GetFilteredAsync(
+    Task<PagedResult<Ticket>> GetFilteredAsync(
     string? search,
     int? statusId,
     int? priorityId,
     int? categoryId,
     int pageNumber,
-    int pageSize
-);
+    int pageSize);
 }

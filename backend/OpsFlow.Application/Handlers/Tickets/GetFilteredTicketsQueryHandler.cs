@@ -1,12 +1,13 @@
 using MediatR;
-using OpsFlow.Application.Queries.Tickets;
+using OpsFlow.Application.DTOs.Common;
 using OpsFlow.Application.Interfaces.Repositories;
+using OpsFlow.Application.Queries.Tickets;
 using OpsFlow.Domain.Entities;
 
 namespace OpsFlow.Application.Handlers.Tickets;
 
 public class GetFilteredTicketsQueryHandler
-    : IRequestHandler<GetFilteredTicketsQuery, IEnumerable<Ticket>>
+    : IRequestHandler<GetFilteredTicketsQuery, PagedResult<Ticket>>
 {
     private readonly ITicketRepository _ticketRepository;
 
@@ -16,7 +17,7 @@ public class GetFilteredTicketsQueryHandler
         _ticketRepository = ticketRepository;
     }
 
-    public async Task<IEnumerable<Ticket>> Handle(
+    public async Task<PagedResult<Ticket>> Handle(
         GetFilteredTicketsQuery request,
         CancellationToken cancellationToken)
     {

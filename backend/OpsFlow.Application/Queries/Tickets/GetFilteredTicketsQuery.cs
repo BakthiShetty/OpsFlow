@@ -1,9 +1,10 @@
 using MediatR;
+using OpsFlow.Application.DTOs.Common;
 using OpsFlow.Domain.Entities;
 
 namespace OpsFlow.Application.Queries.Tickets;
 
-public class GetFilteredTicketsQuery : IRequest<IEnumerable<Ticket>>
+public class GetFilteredTicketsQuery : IRequest<PagedResult<Ticket>>
 {
     public string? Search { get; set; }
     public int? StatusId { get; set; }
